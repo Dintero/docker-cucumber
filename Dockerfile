@@ -1,9 +1,11 @@
 ARG DOCKER_REGISTRY=registry-1.docker.io
 FROM ${DOCKER_REGISTRY}/library/node:24.21.0-alpine3.24@sha256:ebfe2f90462722a7a4de65e91990e97fe0d401c70e0e762c5b53302f905ec1c1 AS builder
 WORKDIR /usr/src
-COPY package.json yarn.lock ./
-RUN --mount=type=cache,target=/root/yarn/.cache/yarn \
-    yarn --silent install --frozen-lockfile --ignore-scripts && \
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+RUN corepack enable pnpm
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
+    pnpm install --silent --frozen-lockfile && \
     rm -rf node_modules/@biomejs node_modules/.bin/biome && \
     find node_modules -type f \( -name '*.map' -o -iname '*.md' -o -iname '*.markdown' \) -delete && \
     find node_modules -mindepth 2 -type d \( -name test -o -name tests -o -name __tests__ \) -prune -exec rm -rf {} + && \
@@ -27,7 +29,7 @@ RUN printf '#!/bin/sh\nexec node --import tsx /usr/src/node_modules/@dintero/e2e
     printf '#!/bin/sh\nexec node --import tsx /usr/src/node_modules/@dintero/e2e-helpers/src/zap/to-asff-cli.ts "$@"\n' \
         > /usr/local/bin/dintero-zap-to-asff && \
     chmod +x /usr/local/bin/dintero-zap /usr/local/bin/dintero-zap-to-asff
-COPY package.json yarn.lock ./
+COPY package.json pnpm-lock.yaml ./
 
 WORKDIR /usr/src/app
 ENTRYPOINT ["node", "--import", "tsx", "/usr/src/node_modules/.bin/cucumber-js"]
