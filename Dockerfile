@@ -32,7 +32,7 @@ RUN printf '#!/bin/sh\nexec node --import tsx /usr/src/node_modules/@dintero/e2e
 COPY package.json pnpm-lock.yaml ./
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 RUN corepack install -g "$(node -p 'require("./package.json").packageManager')" && \
-    corepack enable pnpm yarn && \
+    corepack enable pnpm && \
     pnpm --version && \
     node -e 'const f="./package.json",p=require(f);delete p.packageManager;require("fs").writeFileSync(f,JSON.stringify(p,null,4)+"\n")'
 
