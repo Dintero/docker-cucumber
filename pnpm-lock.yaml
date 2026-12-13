@@ -246,8 +246,8 @@ importers:
         specifier: 12.1.3
         version: 12.1.3
       pg-promise:
-        specifier: 12.8.0
-        version: 12.8.0(pg-query-stream@4.17.1(pg@8.23.1))
+        specifier: 12.9.0
+        version: 12.9.0(pg-query-stream@4.17.1(pg@8.23.1))
       tsx:
         specifier: 4.23.15
         version: 4.23.15
@@ -1050,8 +1050,8 @@ packages:
     peerDependencies:
       pg: '>=8.0'
 
-  pg-promise@12.8.0:
-    resolution: {integrity: sha512-sPp+K6RZc0TufQYu9mIV7WkZ5Z+8a1rUF9f83K6sQqdFMzkxerGxWTVPrQBWIeiDz2G/bB8/oaEEaEA4mtBiXg==}
+  pg-promise@12.9.0:
+    resolution: {integrity: sha512-O0xJzHwdIRlheHIakUYIocpqgRdsZfX4DCNRq5tOtMAjXG/SgkvgZoE0VlHAW726FYdiHuryHH029xICkNhzfQ==}
     engines: {node: '>=16.0'}
     peerDependencies:
       pg-query-stream: 4.17.1
@@ -2235,7 +2235,7 @@ snapshots:
     dependencies:
       pg: 8.23.1
 
-  pg-promise@12.8.0(pg-query-stream@4.17.1(pg@8.23.1)):
+  pg-promise@12.9.0(pg-query-stream@4.17.1(pg@8.23.1)):
     dependencies:
       assert-options: 0.8.3
       pg: 8.23.1
