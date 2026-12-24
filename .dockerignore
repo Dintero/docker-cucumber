@@ -3,3 +3,5 @@
 !pnpm-lock.yaml
 !pnpm-workspace.yaml
 !helpers/**
+!tools/package-managers/**
+**/node_modules

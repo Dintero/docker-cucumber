@@ -1,8 +1,11 @@
 ARG DOCKER_REGISTRY=registry-1.docker.io
-FROM ${DOCKER_REGISTRY}/library/node:24.21.0-alpine3.24@sha256:ebfe2f90462722a7a4de65e91990e97fe0d401c70e0e762c5b53302f905ec1c1 AS builder
+FROM ${DOCKER_REGISTRY}/library/node:26.15.1-alpine3.24@sha256:dd6f241b9c59c6b93629e3b597f4581a834bce342b9834a68cd6cb264abe113f AS builder
 WORKDIR /usr/src
-ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
-RUN corepack enable pnpm
+# Node no longer ships corepack or yarn, so pnpm and yarn come from a locked
+# npm package.
+COPY tools/package-managers /opt/package-managers
+RUN npm ci --prefix /opt/package-managers --no-audit --no-fund
+ENV PATH=/opt/package-managers/node_modules/.bin:$PATH
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
     pnpm install --silent --frozen-lockfile && \
@@ -12,7 +15,7 @@ RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
     rm -rf node_modules/@aws-sdk/*/dist-es node_modules/@smithy/*/dist-es node_modules/@aws/*/dist-es \
         node_modules/@aws-sdk/*/dist-types/ts3.4 node_modules/@smithy/*/dist-types/ts3.4
 
-FROM ${DOCKER_REGISTRY}/library/node:24.21.0-alpine3.24@sha256:ebfe2f90462722a7a4de65e91990e97fe0d401c70e0e762c5b53302f905ec1c1
+FROM ${DOCKER_REGISTRY}/library/node:26.15.1-alpine3.24@sha256:dd6f241b9c59c6b93629e3b597f4581a834bce342b9834a68cd6cb264abe113f
 RUN apk upgrade --no-cache
 WORKDIR /usr/src
 COPY --from=builder /usr/src/node_modules ./node_modules
@@ -30,10 +33,10 @@ RUN printf '#!/bin/sh\nexec node --import tsx /usr/src/node_modules/@dintero/e2e
         > /usr/local/bin/dintero-zap-to-asff && \
     chmod +x /usr/local/bin/dintero-zap /usr/local/bin/dintero-zap-to-asff
 COPY package.json pnpm-lock.yaml ./
-ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
-RUN corepack install -g "$(node -p 'require("./package.json").packageManager')" && \
-    corepack enable pnpm && \
+COPY --from=builder /opt/package-managers /opt/package-managers
+RUN ln -s /opt/package-managers/node_modules/.bin/* /usr/local/bin/ && \
     pnpm --version && \
+    yarn --version && \
     node -e 'const f="./package.json",p=require(f);delete p.packageManager;require("fs").writeFileSync(f,JSON.stringify(p,null,4)+"\n")'
 
 WORKDIR /usr/src/app

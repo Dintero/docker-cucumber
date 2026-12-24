@@ -1,6 +1,6 @@
 services:
   httpstatus:
-    image: ${DOCKER_REGISTRY:-registry-1.docker.io}/library/node:24.21.0-alpine3.24@sha256:ebfe2f90462722a7a4de65e91990e97fe0d401c70e0e762c5b53302f905ec1c1
+    image: ${DOCKER_REGISTRY:-registry-1.docker.io}/library/node:26.15.1-alpine3.24@sha256:dd6f241b9c59c6b93629e3b597f4581a834bce342b9834a68cd6cb264abe113f
     environment:
       - NODE_OPTIONS=--experimental-strip-types --no-warnings
       - PORT=80
@@ -21,7 +21,7 @@ services:
   # The example dir is mounted so `import-har` can hand ZAP a filesystem
   # path (its /JSON/exim/action/importHar endpoint reads server-side).
   zap-proxy:
-    image: ghcr.io/zaproxy/zaproxy:stable
+    image: ghcr.io/zaproxy/zaproxy:2.17.1@sha256:fe2488fefce791fb4cb8588a19b0a3b055f50c66fb6fb729e0f91e3a2c9d88d8
     volumes: [.:/usr/src/app/]
     command: >
       zap.sh -daemon -host 0.0.0.0 -port 8080
