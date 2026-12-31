@@ -1,0 +1,15 @@
+{
+    "name": "package-managers",
+    "version": "1.0.0",
+    "description": "pnpm and yarn for the docker image, which node no longer ships",
+    "private": true,
+    "license": "MIT",
+    "dependencies": {
+        "pnpm": "12.27.0",
+        "yarn": "1.22.22"
+    },
+    "allowScripts": {
+        "pnpm": true,
+        "yarn": false
+    }
+}
